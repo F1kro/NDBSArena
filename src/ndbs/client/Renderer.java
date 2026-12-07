@@ -1204,6 +1204,20 @@ public final class Renderer {
 
         BufferedImage logo = uiImage("logo");
         boolean logoTitle = logo != null && "NDBS ARENA".equals(title);
+
+        // jarak antar baris: rapatkan kalau isinya kebanyakan biar nggak keluar layar
+        int areaTop = 50;
+        int areaBottom = height - 75;
+        int lineH = 32;
+        int titleBlock = logoTitle ? 0 : 60;
+        int maxLineH = (areaBottom - areaTop - titleBlock - 16) / Math.max(1, lines.size());
+        lineH = Math.max(22, Math.min(lineH, maxLineH));
+        // kalau konten nggak muat di posisi bawaan, taruh judul + panel di tengah vertikal
+        if (!logoTitle && linesY + lines.size() * lineH + 16 > areaBottom) {
+            int block = titleBlock + lines.size() * lineH + 16;
+            titleY = areaTop + Math.max(0, (areaBottom - areaTop - block) / 2);
+            linesY = titleY + titleBlock + 10;
+        }
         if (logoTitle) {
             int lh = 84;
             int lw = (int) Math.round(logo.getWidth() * lh / (double) logo.getHeight()) + 2 * Math.max(8, lh / 6);
@@ -1226,7 +1240,7 @@ public final class Renderer {
                 maxW = Math.max(maxW, g.getFontMetrics().stringWidth(line));
             }
             int pw = Math.min(width - 20, maxW + 56);
-            int ph = lines.size() * 32 + 16;
+            int ph = lines.size() * lineH + 16;
             Object aa = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
             drawPixelPanel(g, width / 2 - pw / 2, y - 10, pw, ph);
@@ -1238,7 +1252,7 @@ public final class Renderer {
             g.setColor(line.startsWith("  ") ? COL_OK : COL_TEXT);
             int lineWidth = g.getFontMetrics().stringWidth(line);
             shadowString(g, line, width / 2 - lineWidth / 2, y + g.getFontMetrics().getAscent());
-            y += 32;
+            y += lineH;
         }
 
         if (footer != null && !footer.isEmpty()) {
